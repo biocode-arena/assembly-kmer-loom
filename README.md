@@ -22,8 +22,10 @@ Rank 19 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How Kmer Loom works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-Counts exact canonical 31-mers across the read files of the first Illumina manifest row and excludes counts below three, raising the cutoff to four when singleton and doubleton counts meet its abundance rule.
-It emits nonbranching graph paths, stops at ambiguous junctions, and retains contigs of at least 500 bases.
+- Counts exact canonical 31-mers from files in the first Illumina row of the manifest
+- Excludes counts below three, raising the cutoff to four when singleton and doubleton counts meet its abundance rule
+- Walks nonbranching paths until ambiguous junctions
+- Retains contigs of at least 500 bases
 
 ## Design compared with established tools
 
