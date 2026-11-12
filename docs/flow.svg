@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="709" viewBox="0 0 480 709" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How Kmer Loom works</title>
+<desc id="figure-description">Kmer Loom, assembly: 4 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="708" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">Kmer Loom</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,222 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,353 V377" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,466 V490" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,597 V621" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<g data-stage="count">
+<rect x="16" y="136" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Count canonical 31-mers</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Pool FASTQ files from the first illumina sample; count canonical</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">31-mers, capped at 65,535.</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: other manifest samples</text>
+</g>
+<g data-stage="filter">
+<rect x="16" y="246" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="265.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Filter rare k-mers</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">Keep counts ≥3; use ≥4 if singletons exceed 70 % of distinct k-mers</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">and doubletons exceed 5 % of singletons.</text>
+<text x="28" y="337.96" font-size="11" fill="#56657a">Drops: k-mers below the count cutoff</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="377" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="389" width="8" height="8" transform="rotate(45 32 393)" fill="#D55E00"/>
+<text x="40" y="396.96" font-size="11" fill="#56657a" font-weight="600">Graph model</text>
+<text x="28" y="419.04" font-size="14" fill="#202c3a" font-weight="600">Infer de Bruijn graph edges</text>
+<text x="28" y="439.32" font-size="12" fill="#56657a">Use retained canonical 31-mers as nodes; infer oriented edges from</text>
+<text x="28" y="454.32" font-size="12" fill="#56657a">exact 30-base overlaps on demand.</text>
+</g>
+<g data-stage="unitigs">
+<rect x="16" y="490" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="509.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="532.04" font-size="14" fill="#202c3a" font-weight="600">Extract and write unitigs</text>
+<text x="28" y="552.32" font-size="12" fill="#56657a">Trace both orientations from boundaries, then unused 1-in/1-out</text>
+<text x="28" y="567.32" font-size="12" fill="#56657a">nodes; write contigs ≥500 bp longest first.</text>
+<text x="28" y="581.96" font-size="11" fill="#56657a">Drops: paths shorter than 500 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV; FASTQ paths</text>
+</g>
+<g>
+<rect x="16" y="621" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="641.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="658.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<rect x="16" y="687" width="8" height="8" transform="rotate(45 20 691)" fill="#D55E00"/>
+<text x="30" y="694.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

@@ -1,0 +1,301 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "Kmer Loom",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "build.sh",
+      "graph.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV; FASTQ paths",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "count",
+      "title": "Count canonical 31-mers",
+      "detail": "Pool FASTQ files from the first illumina sample; count canonical 31-mers, capped at 65,535.",
+      "methods": [],
+      "condition": null,
+      "drops": "other manifest samples",
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            7,
+            7
+          ],
+          "snippet": "exec \"$(dirname \"$0\")/assembler\" \"$1\" \"$2\" \"$3\""
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            149,
+            175
+          ],
+          "snippet": "if (f.size() < 3 || f[1] != \"illumina\") continue;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            167,
+            175
+          ],
+          "snippet": "if (!x.empty()) out.push_back((x[0] == '/') ? x : dir + \"/\" + x);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            310,
+            315
+          ],
+          "snippet": "std::vector<std::string> files=read_illumina_files(argv[1]);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            127,
+            144
+          ],
+          "snippet": "std::string cmd = (compressed ? \"gzip -cd -- \" : \"cat -- \") + quote_shell(path);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            88,
+            88
+          ],
+          "snippet": "static constexpr int K = 31;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            135,
+            141
+          ],
+          "snippet": "if (++run >= K) tab.add(fw < rv ? fw : rv);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            63,
+            70
+          ],
+          "snippet": "if (count[p] != 65535) ++count[p];"
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "title": "Filter rare k-mers",
+      "detail": "Keep counts ≥3; use ≥4 if singletons exceed 70 % of distinct k-mers and doubletons exceed 5 % of singletons.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": "k-mers below the count cutoff",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "graph.cpp",
+          "lines": [
+            319,
+            325
+          ],
+          "snippet": "if (n1 > table.used*7/10 && n2 > n1/20) cutoff=4;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            335,
+            340
+          ],
+          "snippet": "table.each([&](U128 k,uint16_t c){if(c>=cutoff) compact.put_count(k,c);});"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Infer de Bruijn graph edges",
+      "detail": "Use retained canonical 31-mers as nodes; infer oriented edges from exact 30-base overlaps on demand.",
+      "methods": [
+        "graph_model/de_bruijn_graph/single_k_de_bruijn"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "graph.cpp",
+          "lines": [
+            185,
+            187
+          ],
+          "snippet": "for (int i = 0; i < z.n; ++i) if (z.key[i] == key) return;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            189,
+            195
+          ],
+          "snippet": "U128 ncode = ((code << 2) | (U128)b) & MASK;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            191,
+            194
+          ],
+          "snippet": "if (tab.get(nkey) >= cutoff) add_neighbor(z, nkey, b);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            198,
+            204
+          ],
+          "snippet": "U128 ncode = (code >> 2) | ((U128)b << (BITS - 2));"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            342,
+            342
+          ],
+          "snippet": "Assembly a(table,1); a.run();"
+        }
+      ]
+    },
+    {
+      "id": "unitigs",
+      "title": "Extract and write unitigs",
+      "detail": "Trace both orientations from boundaries, then unused 1-in/1-out nodes; write contigs ≥500 bp longest first.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction"
+      ],
+      "condition": null,
+      "drops": "paths shorter than 500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "graph.cpp",
+          "lines": [
+            289,
+            299
+          ],
+          "snippet": "U128 o=pass ? rc : key;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            295,
+            297
+          ],
+          "snippet": "for (int i=0;i<r.n;++i) walk(o,i);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            244,
+            268
+          ],
+          "snippet": "if (nl.n == 1 && nr.n == 1 && was_used(next_key)) return;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            265,
+            270
+          ],
+          "snippet": "mark(next_key); edge = 0;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            300,
+            304
+          ],
+          "snippet": "if (l.n==1 && r.n==1) circular(key);"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            273,
+            287
+          ],
+          "snippet": "if (was_used(k)) break;"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            270,
+            270
+          ],
+          "snippet": "if (s.size() >= 500) seqs.push_back(std::move(s));"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            287,
+            287
+          ],
+          "snippet": "if (s.size()>=500) seqs.push_back(std::move(s));"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            343,
+            343
+          ],
+          "snippet": "[](const std::string&x,const std::string&y){return x.size()>y.size();}"
+        },
+        {
+          "file": "graph.cpp",
+          "lines": [
+            344,
+            350
+          ],
+          "snippet": "out << \">contig_\" << (++id) << \" length=\" << s.size() << \"\\n\";"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "count"
+    ],
+    [
+      "filter"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "unitigs"
+    ]
+  ],
+  "loops": [],
+  "bypass": []
+}
